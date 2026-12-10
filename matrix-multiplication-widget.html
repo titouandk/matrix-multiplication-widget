@@ -2042,14 +2042,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       justify-content: space-between;
       gap: 4px;
     }
-    .pane-badge {
-      font-family: var(--ff-mono);
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: var(--r-full, 999px);
-      background-color: var(--surface-bright);
-      color: var(--on-surface-variant);
-    }
     .widget-viewport {
       position: relative;
       width: 100%;
@@ -2207,8 +2199,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         <!-- LEFT PANE: RESULT R (READ-ONLY) -->
         <div class="pane-card" id="pane-r">
           <div class="pane-header">
-            <span class="lumi-body-m-emphasized">Result R</span>
-            <span class="pane-badge">M₂ · M₁</span>
+            <span class="lumi-body-m-emphasized">Result R = M₂ · M₁</span>
           </div>
           <div class="widget-viewport">
             <div class="viewport-inner">
@@ -2230,7 +2221,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         <div class="pane-card" id="pane-m2">
           <div class="pane-header">
             <span class="lumi-body-m-emphasized">Matrix M₂</span>
-            <span class="pane-badge">Transform</span>
           </div>
           <div class="widget-viewport">
             <div class="viewport-inner">
@@ -2252,7 +2242,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         <div class="pane-card" id="pane-m1">
           <div class="pane-header">
             <span class="lumi-body-m-emphasized">Matrix M₁</span>
-            <span class="pane-badge">Input</span>
           </div>
           <div class="widget-viewport">
             <div class="viewport-inner">
