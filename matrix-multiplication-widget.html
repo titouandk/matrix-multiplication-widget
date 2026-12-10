@@ -2249,7 +2249,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
             <span class="matrix-label">M₂ =</span>
             <div class="matrix-brackets" aria-label="Editable matrix M2">
               <input type="number" step="1" class="matrix-cell-input" id="m2-11" value="1" aria-label="M2 row 1 column 1" data-mat="m2" data-r="0" data-c="0" />
-              <input type="number" step="1" class="matrix-cell-input" id="m2-12" value="0" aria-label="M2 row 1 column 2" data-mat="m2" data-r="0" data-c="1" />
+              <input type="number" step="1" class="matrix-cell-input" id="m2-12" value="1" aria-label="M2 row 1 column 2" data-mat="m2" data-r="0" data-c="1" />
               <input type="number" step="1" class="matrix-cell-input" id="m2-21" value="0" aria-label="M2 row 2 column 1" data-mat="m2" data-r="1" data-c="0" />
               <input type="number" step="1" class="matrix-cell-input" id="m2-22" value="1" aria-label="M2 row 2 column 2" data-mat="m2" data-r="1" data-c="1" />
             </div>
@@ -2271,7 +2271,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
             <span class="matrix-label">M₁ =</span>
             <div class="matrix-brackets" aria-label="Editable matrix M1">
               <input type="number" step="1" class="matrix-cell-input" id="m1-11" value="1" aria-label="M1 row 1 column 1" data-mat="m1" data-r="0" data-c="0" />
-              <input type="number" step="1" class="matrix-cell-input" id="m1-12" value="1" aria-label="M1 row 1 column 2" data-mat="m1" data-r="0" data-c="1" />
+              <input type="number" step="1" class="matrix-cell-input" id="m1-12" value="0" aria-label="M1 row 1 column 2" data-mat="m1" data-r="0" data-c="1" />
               <input type="number" step="1" class="matrix-cell-input" id="m1-21" value="0" aria-label="M1 row 2 column 1" data-mat="m1" data-r="1" data-c="0" />
               <input type="number" step="1" class="matrix-cell-input" id="m1-22" value="1" aria-label="M1 row 2 column 2" data-mat="m1" data-r="1" data-c="1" />
             </div>
@@ -2291,14 +2291,14 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     const state = {
       focus: 'all',
       snapGrid: true,
-      m2: [[1, 0], [0, 1]],
-      m1: [[1, 1], [0, 1]]
+      m2: [[1, 1], [0, 1]],
+      m1: [[1, 0], [0, 1]]
     };
 
     // Animated display state for smooth spring/lerp transitions
     const anim = {
-      m2: [[1, 0], [0, 1]],
-      m1: [[1, 1], [0, 1]],
+      m2: [[1, 1], [0, 1]],
+      m1: [[1, 0], [0, 1]],
       rafId: null
     };
 
@@ -2604,8 +2604,8 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         canvasTransforms.r = tf;
         drawGridAndAxes(ctx, w, h, tf, colors);
 
-        // Tip-to-tail scaled vectors for r1
-        if (showResultCol1) {
+        // Tip-to-tail scaled vectors for r1 (only when v1 in M1 is hovered/grabbed)
+        if (activeM1Col === 0) {
           drawArrow(ctx, [0, 0], r1_part1, tf, {
             color: colors.c9, width: 1.7, dashed: true, alpha: 0.85
           });
@@ -2613,8 +2613,8 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
             color: colors.c10, width: 1.7, dashed: true, alpha: 0.85
           });
         }
-        // Tip-to-tail scaled vectors for r2
-        if (showResultCol2) {
+        // Tip-to-tail scaled vectors for r2 (only when v2 in M1 is hovered/grabbed)
+        if (activeM1Col === 1) {
           drawArrow(ctx, [0, 0], r2_part1, tf, {
             color: colors.c9, width: 1.7, dashed: true, alpha: 0.85
           });
