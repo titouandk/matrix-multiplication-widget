@@ -2022,44 +2022,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       margin: 2px 0 0 0;
       color: var(--on-surface-variant);
     }
-    .top-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--lumi-sys-spacing--s, 8px);
-    }
-    .preset-select-wrap {
-      min-width: 170px;
-    }
-    .preset-select-wrap .lumi-select {
-      height: 36px;
-      min-height: 36px;
-      padding-block: 0;
-      font-size: 13px;
-      border-radius: var(--r-full, 999px);
-    }
-    .flow-banner {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-      align-items: center;
-      gap: var(--lumi-sys-spacing--xs, 4px);
-      padding: var(--lumi-sys-spacing--s, 8px) var(--lumi-sys-spacing--m, 12px);
-      background-color: var(--surface-dim);
-      border-radius: var(--r-full, 999px);
-      text-align: center;
-    }
-    .flow-step {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      line-height: 1.2;
-    }
-    .flow-arrow {
-      color: var(--on-surface-variant);
-      font-family: var(--ff-mono);
-      font-size: 14px;
-      user-select: none;
-    }
     .panes-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2180,87 +2142,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       background-color: var(--accent-container);
       border-color: var(--primary);
     }
-    .inspector-deck {
-      background-color: var(--surface-dim);
-      border-radius: var(--r-l, 24px);
-      padding: var(--lumi-sys-spacing--l, 16px);
-      display: flex;
-      flex-direction: column;
-      gap: var(--lumi-sys-spacing--m, 12px);
-    }
-    .inspector-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--lumi-sys-spacing--s, 8px);
-    }
-    .focus-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-        .formula-readout {
-      background-color: var(--surface-bright);
-      border-radius: var(--r-m, 16px);
-      padding: var(--lumi-sys-spacing--m, 12px) var(--lumi-sys-spacing--l, 16px);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .formula-line {
-      font-family: var(--ff-mono);
-      font-size: 13px;
-      line-height: 1.5;
-      color: var(--on-surface);
-      margin: 0;
-      word-break: break-word;
-    }
-    .formula-sub {
-      font-size: 12px;
-      color: var(--on-surface-variant);
-      margin: 0;
-    }
-    .legend-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--lumi-sys-spacing--m, 12px);
-    }
-    .legend-items {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-    }
-    .legend-swatch-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--on-surface-variant);
-    }
-    .swatch-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      display: inline-block;
-    }
-    .swatch-c1 { background-color: var(--chart-1); }
-    .swatch-c3 { background-color: var(--chart-3); }
-    .swatch-c9 { background-color: var(--chart-9); }
-    .swatch-c10 { background-color: var(--chart-10); }
-    .singular-note {
-      font-size: 12px;
-      color: var(--error);
-      margin: 0;
-      display: none;
-    }
-    .singular-note.is-visible {
-      display: block;
-    }
 
     @media (max-width: 640px) {
       .explorer-shell {
@@ -2272,9 +2153,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       }
       .widget-viewport {
         height: 190px;
-      }
-      .flow-banner {
-        border-radius: var(--r-m, 16px);
       }
     }
   </style>
@@ -2331,34 +2209,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           <h2 class="lumi-headline-m">Matrix Multiplication R = M₂ · M₁</h2>
           <p class="lumi-body-s">Drag vector tips in M₁ and M₂ or edit entries to observe linear composition</p>
         </div>
-        <div class="top-actions">
-          <div class="preset-select-wrap">
-            <select id="preset-select" class="lumi-select" aria-label="Matrix preset">
-              <option value="identity" selected>Preset: Identity</option>
-              <option value="inverse">Preset: Matrix &amp; Inverse</option>
-              <option value="rot-shear">Preset: 90° Rot &amp; Shear</option>
-              <option value="custom" disabled hidden>Preset: Custom</option>
-            </select>
-          </div>
-          <button type="button" id="btn-invert" class="lumi-btn lumi-btn--tonal lumi-btn--small">Set M₁ = M₂⁻¹</button>
-        </div>
-      </div>
-
-      <div class="flow-banner" aria-label="Right-to-left operational flow">
-        <div class="flow-step">
-          <span class="lumi-body-s-emphasized">Result R = M₂·M₁</span>
-          <span class="lumi-caption">Output Space (Read-Only)</span>
-        </div>
-        <span class="flow-arrow" aria-hidden="true">←</span>
-        <div class="flow-step">
-          <span class="lumi-body-s-emphasized">Transform M₂</span>
-          <span class="lumi-caption">Basis [u₁, u₂]</span>
-        </div>
-        <span class="flow-arrow" aria-hidden="true">←</span>
-        <div class="flow-step">
-          <span class="lumi-body-s-emphasized">Input M₁</span>
-          <span class="lumi-caption">Vectors [v₁, v₂]</span>
-        </div>
       </div>
 
       <div class="panes-grid">
@@ -2398,10 +2248,10 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           <div class="matrix-box-wrap">
             <span class="matrix-label">M₂ =</span>
             <div class="matrix-brackets" aria-label="Editable matrix M2">
-              <input type="number" step="0.5" class="matrix-cell-input" id="m2-11" value="1" aria-label="M2 row 1 column 1" data-mat="m2" data-r="0" data-c="0" />
-              <input type="number" step="0.5" class="matrix-cell-input" id="m2-12" value="0" aria-label="M2 row 1 column 2" data-mat="m2" data-r="0" data-c="1" />
-              <input type="number" step="0.5" class="matrix-cell-input" id="m2-21" value="0" aria-label="M2 row 2 column 1" data-mat="m2" data-r="1" data-c="0" />
-              <input type="number" step="0.5" class="matrix-cell-input" id="m2-22" value="1" aria-label="M2 row 2 column 2" data-mat="m2" data-r="1" data-c="1" />
+              <input type="number" step="1" class="matrix-cell-input" id="m2-11" value="1" aria-label="M2 row 1 column 1" data-mat="m2" data-r="0" data-c="0" />
+              <input type="number" step="1" class="matrix-cell-input" id="m2-12" value="0" aria-label="M2 row 1 column 2" data-mat="m2" data-r="0" data-c="1" />
+              <input type="number" step="1" class="matrix-cell-input" id="m2-21" value="0" aria-label="M2 row 2 column 1" data-mat="m2" data-r="1" data-c="0" />
+              <input type="number" step="1" class="matrix-cell-input" id="m2-22" value="1" aria-label="M2 row 2 column 2" data-mat="m2" data-r="1" data-c="1" />
             </div>
           </div>
         </div>
@@ -2420,51 +2270,12 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           <div class="matrix-box-wrap">
             <span class="matrix-label">M₁ =</span>
             <div class="matrix-brackets" aria-label="Editable matrix M1">
-              <input type="number" step="0.5" class="matrix-cell-input" id="m1-11" value="1" aria-label="M1 row 1 column 1" data-mat="m1" data-r="0" data-c="0" />
-              <input type="number" step="0.5" class="matrix-cell-input" id="m1-12" value="0" aria-label="M1 row 1 column 2" data-mat="m1" data-r="0" data-c="1" />
-              <input type="number" step="0.5" class="matrix-cell-input" id="m1-21" value="0" aria-label="M1 row 2 column 1" data-mat="m1" data-r="1" data-c="0" />
-              <input type="number" step="0.5" class="matrix-cell-input" id="m1-22" value="1" aria-label="M1 row 2 column 2" data-mat="m1" data-r="1" data-c="1" />
+              <input type="number" step="1" class="matrix-cell-input" id="m1-11" value="1" aria-label="M1 row 1 column 1" data-mat="m1" data-r="0" data-c="0" />
+              <input type="number" step="1" class="matrix-cell-input" id="m1-12" value="0" aria-label="M1 row 1 column 2" data-mat="m1" data-r="0" data-c="1" />
+              <input type="number" step="1" class="matrix-cell-input" id="m1-21" value="0" aria-label="M1 row 2 column 1" data-mat="m1" data-r="1" data-c="0" />
+              <input type="number" step="1" class="matrix-cell-input" id="m1-22" value="1" aria-label="M1 row 2 column 2" data-mat="m1" data-r="1" data-c="1" />
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- STEP-BY-STEP INSPECTOR & CONTROLS -->
-      <div class="inspector-deck">
-        <div class="inspector-top">
-          <div class="focus-chips" role="tablist" aria-label="Component inspection focus">
-            <button type="button" class="lumi-chip is-active" role="tab" aria-selected="true" tabindex="0" data-focus="all">All Vectors</button>
-            <button type="button" class="lumi-chip" role="tab" aria-selected="false" tabindex="-1" data-focus="r1">Column r₁</button>
-            <button type="button" class="lumi-chip" role="tab" aria-selected="false" tabindex="-1" data-focus="r2">Column r₂</button>
-            <button type="button" class="lumi-chip" role="tab" aria-selected="false" tabindex="-1" data-focus="r11">r₁₁</button>
-            <button type="button" class="lumi-chip" role="tab" aria-selected="false" tabindex="-1" data-focus="r12">r₁₂</button>
-            <button type="button" class="lumi-chip" role="tab" aria-selected="false" tabindex="-1" data-focus="r21">r₂₁</button>
-            <button type="button" class="lumi-chip" role="tab" aria-selected="false" tabindex="-1" data-focus="r22">r₂₂</button>
-          </div>
-          <label class="lumi-switch lumi-switch--small">
-            <input type="checkbox" id="snap-toggle" checked />
-            <span class="lumi-switch__track"></span>
-            <span class="lumi-body-s">Snap 0.5</span>
-          </label>
-        </div>
-
-        <p id="singular-note" class="singular-note" role="status">
-          det(M₂) = 0 — M₂ is singular and non-invertible; M₁ = M₂⁻¹ is unavailable.
-        </p>
-
-        <div class="formula-readout" aria-live="polite">
-          <p class="formula-line" id="formula-primary">r₁ = 1·u₁ + 0·u₂ = [1, 0]ᵀ   |   r₂ = 0·u₁ + 1·u₂ = [0, 1]ᵀ</p>
-          <p class="formula-sub" id="formula-secondary">Tip-to-tail decomposition in R: scaled columns of M₂ combine using weights from M₁.</p>
-        </div>
-
-        <div class="legend-bar">
-          <div class="legend-items" aria-hidden="true">
-            <span class="legend-swatch-item"><span class="swatch-dot swatch-c1"></span>Col 1 (u₁, v₁, r₁)</span>
-            <span class="legend-swatch-item"><span class="swatch-dot swatch-c3"></span>Col 2 (u₂, v₂, r₂)</span>
-            <span class="legend-swatch-item"><span class="swatch-dot swatch-c9"></span>Scaled u₁ term</span>
-            <span class="legend-swatch-item"><span class="swatch-dot swatch-c10"></span>Scaled u₂ term</span>
-          </div>
-          <span class="lumi-caption" id="det-readout">det(M₂) = 1.00 · det(M₁) = 1.00 · det(R) = 1.00</span>
         </div>
       </div>
     </section>
@@ -2477,23 +2288,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       return getComputedStyle(document.documentElement).getPropertyValue(clean.startsWith('--') ? clean : '--' + clean).trim();
     }
 
-    const PRESETS = {
-      identity: {
-        m2: [[1, 0], [0, 1]],
-        m1: [[1, 0], [0, 1]]
-      },
-      inverse: {
-        m2: [[2, 1], [1, 1]],
-        m1: [[1, -1], [-1, 2]]
-      },
-      'rot-shear': {
-        m2: [[0, -1], [1, 0]],
-        m1: [[1, 1], [0, 1]]
-      }
-    };
-
     const state = {
-      preset: 'identity',
       focus: 'all',
       snapGrid: true,
       m2: [[1, 0], [0, 1]],
@@ -2535,11 +2330,13 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
     function snapVal(v) {
       if (!state.snapGrid) return Math.round(v * 20) / 20;
-      return Math.round(v * 2) / 2;
+      return Math.round(v);
     }
 
+    const DEFAULT_GRID_RANGE = 3.5;
+
     function clampCoord(v) {
-      return Math.max(-3.5, Math.min(3.5, v));
+      return Math.max(-3, Math.min(3, v));
     }
 
     function startAnimationLoop() {
@@ -2591,18 +2388,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     }
 
     function syncControlsFromState() {
-      const presetEl = document.getElementById('preset-select');
-      if (presetEl) presetEl.value = state.preset;
-      const snapEl = document.getElementById('snap-toggle');
-      if (snapEl) snapEl.checked = Boolean(state.snapGrid);
-
-      const chips = document.querySelectorAll('.focus-chips .lumi-chip');
-      chips.forEach((chip) => {
-        const active = chip.dataset.focus === state.focus;
-        chip.classList.toggle('is-active', active);
-        chip.setAttribute('aria-selected', active ? 'true' : 'false');
-        chip.setAttribute('tabindex', active ? '0' : '-1');
-      });
       syncInputsFromState();
     }
 
@@ -2613,39 +2398,12 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       document.getElementById('r-21').textContent = fmtFixed(R[1][0]);
       document.getElementById('r-22').textContent = fmtFixed(R[1][1]);
 
-      const d2 = det2x2(state.m2);
-      const d1 = det2x2(state.m1);
-      const dR = det2x2(R);
-      document.getElementById('det-readout').textContent =
-        `det(M₂) = ${fmtFixed(d2)} · det(M₁) = ${fmtFixed(d1)} · det(R) = ${fmtFixed(dR)}`;
-
-      const isSingular = Math.abs(d2) < 1e-6;
-      const invertBtn = document.getElementById('btn-invert');
-      const singularNote = document.getElementById('singular-note');
-      invertBtn.disabled = isSingular;
-      singularNote.classList.toggle('is-visible', isSingular);
-
-      // Highlight relevant matrix cells based on focus or hover
+      // Highlight relevant matrix cells based on hover
       document.querySelectorAll('.matrix-cell-input, .matrix-cell-readonly').forEach(el => {
         el.classList.remove('is-highlighted');
       });
 
-      const f = state.focus;
       const highlightIds = new Set();
-      if (f === 'r1') {
-        ['r-11', 'r-21', 'm1-11', 'm1-21', 'm2-11', 'm2-12', 'm2-21', 'm2-22'].forEach(id => highlightIds.add(id));
-      } else if (f === 'r2') {
-        ['r-12', 'r-22', 'm1-12', 'm1-22', 'm2-11', 'm2-12', 'm2-21', 'm2-22'].forEach(id => highlightIds.add(id));
-      } else if (f === 'r11') {
-        ['r-11', 'm2-11', 'm2-12', 'm1-11', 'm1-21'].forEach(id => highlightIds.add(id));
-      } else if (f === 'r12') {
-        ['r-12', 'm2-11', 'm2-12', 'm1-12', 'm1-22'].forEach(id => highlightIds.add(id));
-      } else if (f === 'r21') {
-        ['r-21', 'm2-21', 'm2-22', 'm1-11', 'm1-21'].forEach(id => highlightIds.add(id));
-      } else if (f === 'r22') {
-        ['r-22', 'm2-21', 'm2-22', 'm1-12', 'm1-22'].forEach(id => highlightIds.add(id));
-      }
-
       if (interaction.hover) {
         const h = interaction.hover;
         if (h.matrix === 'm1' && h.col === 0) {
@@ -2667,43 +2425,10 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         const el = document.getElementById(id);
         if (el) el.classList.add('is-highlighted');
       });
-
-      // Step-by-step dot-product / linear combination readout
-      const pEl = document.getElementById('formula-primary');
-      const sEl = document.getElementById('formula-secondary');
-      const M2 = state.m2;
-      const M1 = state.m1;
-
-      if (f === 'all') {
-        if (pEl) pEl.textContent =
-          `r₁ = (${fmtNum(M1[0][0])})·u₁ + (${fmtNum(M1[1][0])})·u₂ = [${fmtNum(R[0][0])}, ${fmtNum(R[1][0])}]ᵀ   |   ` +
-          `r₂ = (${fmtNum(M1[0][1])})·u₁ + (${fmtNum(M1[1][1])})·u₂ = [${fmtNum(R[0][1])}, ${fmtNum(R[1][1])}]ᵀ`;
-        if (sEl) sEl.textContent = 'Each column of R is a linear combination of M₂ columns [u₁, u₂] weighted by M₁.';
-      } else if (f === 'r1') {
-        if (pEl) pEl.textContent =
-          `r₁ = M₂ · v₁ = (${fmtNum(M1[0][0])})·[${fmtNum(M2[0][0])}, ${fmtNum(M2[1][0])}]ᵀ + ` +
-          `(${fmtNum(M1[1][0])})·[${fmtNum(M2[0][1])}, ${fmtNum(M2[1][1])}]ᵀ = [${fmtNum(R[0][0])}, ${fmtNum(R[1][0])}]ᵀ`;
-        if (sEl) sEl.textContent = 'Dashed paths in R show tip-to-tail addition of v₁₁·u₁ and v₂₁·u₂.';
-      } else if (f === 'r2') {
-        if (pEl) pEl.textContent =
-          `r₂ = M₂ · v₂ = (${fmtNum(M1[0][1])})·[${fmtNum(M2[0][0])}, ${fmtNum(M2[1][0])}]ᵀ + ` +
-          `(${fmtNum(M1[1][1])})·[${fmtNum(M2[0][1])}, ${fmtNum(M2[1][1])}]ᵀ = [${fmtNum(R[0][1])}, ${fmtNum(R[1][1])}]ᵀ`;
-        if (sEl) sEl.textContent = 'Dashed paths in R show tip-to-tail addition of v₁₂·u₁ and v₂₂·u₂.';
-      } else {
-        const row = (f === 'r11' || f === 'r12') ? 0 : 1;
-        const col = (f === 'r11' || f === 'r21') ? 0 : 1;
-        const sub = f.replace('r', 'r').replace('11', '₁₁').replace('12', '₁₂').replace('21', '₂₁').replace('22', '₂₂');
-        const term1 = M2[row][0] * M1[0][col];
-        const term2 = M2[row][1] * M1[1][col];
-        if (pEl) pEl.textContent =
-          `${sub} = (${fmtNum(M2[row][0])} × ${fmtNum(M1[0][col])}) + (${fmtNum(M2[row][1])} × ${fmtNum(M1[1][col])}) = ` +
-          `${fmtNum(term1)} + ${fmtNum(term2)} = ${fmtNum(R[row][col])}`;
-        if (sEl) sEl.textContent = `Dot product of row ${row + 1} of M₂ with column ${col + 1} of M₁.`;
-      }
     }
 
-    function getViewportTransform(w, h, maxCoord) {
-      const range = Math.max(3.2, maxCoord + 0.6);
+    function getViewportTransform(w, h) {
+      const range = DEFAULT_GRID_RANGE;
       const scale = Math.min(w, h) / (2 * range);
       return { cx: w / 2, cy: h / 2, scale, range };
     }
@@ -2782,26 +2507,21 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
     function drawGridAndAxes(ctx, w, h, tf, colors) {
       ctx.clearRect(0, 0, w, h);
-      const maxTick = Math.floor(tf.range);
+      const maxTickX = Math.ceil((w / 2) / tf.scale);
+      const maxTickY = Math.ceil((h / 2) / tf.scale);
 
-      // Minor 0.5 grid lines
+      // Integer grid lines (step 1)
       ctx.save();
-      ctx.strokeStyle = colors.gridMinor;
-      ctx.lineWidth = 1;
-      for (let g = -maxTick - 0.5; g <= maxTick + 0.5; g += 1) {
-        const sx = tf.cx + g * tf.scale;
-        const sy = tf.cy - g * tf.scale;
-        ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke();
-      }
-
-      // Integer grid lines
       ctx.strokeStyle = colors.gridMajor;
-      for (let g = -maxTick; g <= maxTick; g += 1) {
+      ctx.lineWidth = 1;
+      for (let g = -maxTickX; g <= maxTickX; g += 1) {
         if (g === 0) continue;
         const sx = tf.cx + g * tf.scale;
-        const sy = tf.cy - g * tf.scale;
         ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
+      }
+      for (let g = -maxTickY; g <= maxTickY; g += 1) {
+        if (g === 0) continue;
+        const sy = tf.cy - g * tf.scale;
         ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke();
       }
 
@@ -2856,19 +2576,18 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       const r1_part1 = [M1[0][0] * u1[0], M1[0][0] * u1[1]];
       const r2_part1 = [M1[0][1] * u1[0], M1[0][1] * u1[1]];
 
-      const maxM2 = Math.max(2.5, ...u1.map(Math.abs), ...u2.map(Math.abs));
-      const maxM1 = Math.max(2.5, ...v1.map(Math.abs), ...v2.map(Math.abs));
-      const maxR = Math.max(
-        2.5,
-        ...r1.map(Math.abs),
-        ...r2.map(Math.abs),
-        ...r1_part1.map(Math.abs),
-        ...r2_part1.map(Math.abs)
-      );
-
       const f = state.focus;
       const showCol1 = f === 'all' || f === 'r1' || f === 'r11' || f === 'r21';
       const showCol2 = f === 'all' || f === 'r2' || f === 'r12' || f === 'r22';
+
+      const activeM1Col =
+        interaction.dragging?.matrix === 'm1'
+          ? interaction.dragging.col
+          : (!interaction.dragging && interaction.hover?.matrix === 'm1')
+            ? interaction.hover.col
+            : null;
+      const showResultCol1 = activeM1Col !== null ? activeM1Col === 0 : showCol1;
+      const showResultCol2 = activeM1Col !== null ? activeM1Col === 1 : showCol2;
 
       // 1. Render Result R (Left Pane)
       const cR = document.getElementById('canvas-r');
@@ -2881,12 +2600,12 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         }
         const ctx = cR.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const tf = getViewportTransform(w, h, maxR);
+        const tf = getViewportTransform(w, h);
         canvasTransforms.r = tf;
         drawGridAndAxes(ctx, w, h, tf, colors);
 
         // Tip-to-tail scaled vectors for r1
-        if (showCol1) {
+        if (showResultCol1) {
           drawArrow(ctx, [0, 0], r1_part1, tf, {
             color: colors.c9, width: 1.7, dashed: true, alpha: 0.85
           });
@@ -2895,7 +2614,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           });
         }
         // Tip-to-tail scaled vectors for r2
-        if (showCol2) {
+        if (showResultCol2) {
           drawArrow(ctx, [0, 0], r2_part1, tf, {
             color: colors.c9, width: 1.7, dashed: true, alpha: 0.85
           });
@@ -2907,14 +2626,14 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         // Result column vectors r1 and r2 (no handles, read-only)
         drawArrow(ctx, [0, 0], r1, tf, {
           color: colors.c1,
-          width: showCol1 ? 2.8 : 1.6,
-          alpha: showCol1 ? 1 : 0.25,
+          width: showResultCol1 ? 2.8 : 1.6,
+          alpha: showResultCol1 ? 1 : 0.25,
           label: 'r₁'
         });
         drawArrow(ctx, [0, 0], r2, tf, {
           color: colors.c3,
-          width: showCol2 ? 2.8 : 1.6,
-          alpha: showCol2 ? 1 : 0.25,
+          width: showResultCol2 ? 2.8 : 1.6,
+          alpha: showResultCol2 ? 1 : 0.25,
           label: 'r₂'
         });
       }
@@ -2930,7 +2649,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         }
         const ctx = cM2.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const tf = getViewportTransform(w, h, maxM2);
+        const tf = getViewportTransform(w, h);
         canvasTransforms.m2 = tf;
         drawGridAndAxes(ctx, w, h, tf, colors);
 
@@ -2968,7 +2687,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         }
         const ctx = cM1.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const tf = getViewportTransform(w, h, maxM1);
+        const tf = getViewportTransform(w, h);
         canvasTransforms.m1 = tf;
         drawGridAndAxes(ctx, w, h, tf, colors);
 
@@ -3036,8 +2755,11 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         const col = findNearestHandle(matKey, sx, sy);
         if (col !== null) {
           interaction.dragging = { matrix: matKey, col };
+          interaction.hover = { matrix: matKey, col };
           canvas.classList.add('is-dragging');
           canvas.setPointerCapture(e.pointerId);
+          updateReadoutsAndHighlights();
+          renderAllCanvases();
           e.preventDefault();
         }
       });
@@ -3054,9 +2776,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           const col = interaction.dragging.col;
           state[matKey][0][col] = clampCoord(snapVal(mx));
           state[matKey][1][col] = clampCoord(snapVal(my));
-          state.preset = 'custom';
-          const presetEl = document.getElementById('preset-select');
-          if (presetEl) presetEl.value = 'custom';
           updateViz();
           return;
         }
@@ -3083,7 +2802,17 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           if (canvas.hasPointerCapture(e.pointerId)) {
             canvas.releasePointerCapture(e.pointerId);
           }
+          if (e.type === 'pointerup') {
+            const rect = canvas.getBoundingClientRect();
+            const sx = e.clientX - rect.left;
+            const sy = e.clientY - rect.top;
+            const hoveredCol = findNearestHandle(matKey, sx, sy);
+            interaction.hover = hoveredCol !== null ? { matrix: matKey, col: hoveredCol } : null;
+          } else {
+            interaction.hover = null;
+          }
           saveUserState();
+          updateReadoutsAndHighlights();
           renderAllCanvases();
         }
       };
@@ -3148,9 +2877,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         const r = Number(e.target.dataset.r);
         const c = Number(e.target.dataset.c);
         state[mat][r][c] = clampCoord(val);
-        state.preset = 'custom';
-        const presetEl = document.getElementById('preset-select');
-        if (presetEl) presetEl.value = 'custom';
         updateViz();
         saveUserState();
       });
@@ -3170,58 +2896,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       });
     });
 
-    // Preset selector
-    document.getElementById('preset-select').addEventListener('change', (e) => {
-      const key = e.target.value;
-      if (PRESETS[key]) {
-        state.preset = key;
-        state.m2 = PRESETS[key].m2.map(row => row.slice());
-        state.m1 = PRESETS[key].m1.map(row => row.slice());
-        updateViz();
-        saveUserState();
-      }
-    });
-
-    // Set M1 = M2^-1 button
-    document.getElementById('btn-invert').addEventListener('click', () => {
-      const d = det2x2(state.m2);
-      if (Math.abs(d) < 1e-6) return;
-      const [[a, b], [c, e]] = state.m2;
-      state.m1 = [
-        [e / d, -b / d],
-        [-c / d, a / d]
-      ];
-      state.preset = 'custom';
-      const presetEl = document.getElementById('preset-select');
-      if (presetEl) presetEl.value = 'custom';
-      updateViz();
-      saveUserState();
-    });
-
-    // Component inspection focus chips
-    document.querySelectorAll('.focus-chips .lumi-chip').forEach((chip, idx, chips) => {
-      chip.addEventListener('click', (e) => {
-        state.focus = e.currentTarget.dataset.focus;
-        syncControlsFromState();
-        updateViz();
-        saveUserState();
-      });
-      chip.addEventListener('keydown', (e) => {
-        if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) return;
-        e.preventDefault();
-        const dir = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : chips.length - 1;
-        const next = chips[(idx + dir) % chips.length];
-        next.focus();
-        next.click();
-      });
-    });
-
-    // Snap-to-grid toggle
-    document.getElementById('snap-toggle').addEventListener('change', (e) => {
-      state.snapGrid = e.target.checked;
-      saveUserState();
-    });
-
     // Persistence via window.pageVault
     function isValidMatrix2x2(m) {
       return Array.isArray(m) && m.length === 2 &&
@@ -3233,9 +2907,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         try { raw = JSON.parse(raw); } catch (_) { return false; }
       }
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
-      if (typeof raw.preset === 'string') state.preset = raw.preset;
-      if (typeof raw.focus === 'string') state.focus = raw.focus;
-      if (typeof raw.snapGrid === 'boolean') state.snapGrid = raw.snapGrid;
       if (isValidMatrix2x2(raw.m2)) {
         state.m2 = raw.m2.map(r => r.map(v => clampCoord(Number(v))));
       }
@@ -3250,9 +2921,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     function saveUserState() {
       if (window.pageVault?.save) {
         window.pageVault.save('viz.state', {
-          preset: state.preset,
-          focus: state.focus,
-          snapGrid: state.snapGrid,
           m2: state.m2.map(r => r.slice()),
           m1: state.m1.map(r => r.slice())
         }).catch(() => {});
