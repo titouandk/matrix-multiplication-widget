@@ -2231,7 +2231,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
             <span class="matrix-label">M₂ =</span>
             <div class="matrix-brackets" aria-label="Editable matrix M2">
               <input type="number" step="1" class="matrix-cell-input" id="m2-11" value="1" aria-label="M2 row 1 column 1" data-mat="m2" data-r="0" data-c="0" />
-              <input type="number" step="1" class="matrix-cell-input" id="m2-12" value="0" aria-label="M2 row 1 column 2" data-mat="m2" data-r="0" data-c="1" />
+              <input type="number" step="1" class="matrix-cell-input" id="m2-12" value="1" aria-label="M2 row 1 column 2" data-mat="m2" data-r="0" data-c="1" />
               <input type="number" step="1" class="matrix-cell-input" id="m2-21" value="0" aria-label="M2 row 2 column 1" data-mat="m2" data-r="1" data-c="0" />
               <input type="number" step="1" class="matrix-cell-input" id="m2-22" value="1" aria-label="M2 row 2 column 2" data-mat="m2" data-r="1" data-c="1" />
             </div>
@@ -2252,7 +2252,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
             <span class="matrix-label">M₁ =</span>
             <div class="matrix-brackets" aria-label="Editable matrix M1">
               <input type="number" step="1" class="matrix-cell-input" id="m1-11" value="1" aria-label="M1 row 1 column 1" data-mat="m1" data-r="0" data-c="0" />
-              <input type="number" step="1" class="matrix-cell-input" id="m1-12" value="1" aria-label="M1 row 1 column 2" data-mat="m1" data-r="0" data-c="1" />
+              <input type="number" step="1" class="matrix-cell-input" id="m1-12" value="0" aria-label="M1 row 1 column 2" data-mat="m1" data-r="0" data-c="1" />
               <input type="number" step="1" class="matrix-cell-input" id="m1-21" value="0" aria-label="M1 row 2 column 1" data-mat="m1" data-r="1" data-c="0" />
               <input type="number" step="1" class="matrix-cell-input" id="m1-22" value="1" aria-label="M1 row 2 column 2" data-mat="m1" data-r="1" data-c="1" />
             </div>
@@ -2272,16 +2272,118 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     const state = {
       focus: 'all',
       snapGrid: true,
-      m2: [[1, 0], [0, 1]],
-      m1: [[1, 1], [0, 1]]
+      m2: [[1, 1], [0, 1]],
+      m1: [[1, 0], [0, 1]]
     };
 
     // Animated display state for smooth spring/lerp transitions
     const anim = {
-      m2: [[1, 0], [0, 1]],
-      m1: [[1, 1], [0, 1]],
+      m2: [[1, 1], [0, 1]],
+      m1: [[1, 0], [0, 1]],
       rafId: null
     };
+
+    // Step-by-step sequential animation state for Result R on change
+    const seqAnim = {
+      active: false,
+      queue: [],
+      queueIdx: 0,
+      colStartTime: 0,
+      steps: [],
+      combineStartMs: 0,
+      combineDurMs: 500,
+      totalDurMs: 0
+    };
+
+    function easeOutCubic(t) {
+      const c = Math.max(0, Math.min(1, t));
+      return 1 - Math.pow(1 - c, 3);
+    }
+
+    function setupSeqColumnTiming(col, now) {
+      const u1 = [state.m2[0][0], state.m2[1][0]];
+      const u2 = [state.m2[0][1], state.m2[1][1]];
+      const a = state.m1[0][col];
+      const b = state.m1[1][col];
+
+      const START_DELAY = 260;
+      const COPY_DRAW = 420;
+      const SAME_BASIS_GAP = 140;
+      const SWITCH_BASIS_GAP = 280;
+      const HOLD_DUR = 420;
+      const COMBINE_DUR = 500;
+
+      const steps = [];
+      let cursorMs = START_DELAY;
+      let curPt = [0, 0];
+
+      const pushBasisSteps = (basisVec, scalar, colorKey) => {
+        const absS = Math.abs(scalar);
+        if (absS < 1e-6 || Math.hypot(basisVec[0], basisVec[1]) < 1e-6) return false;
+        const sign = scalar >= 0 ? 1 : -1;
+        const unitVec = [basisVec[0] * sign, basisVec[1] * sign];
+        const fullCount = Math.floor(absS + 1e-6);
+        const frac = absS - fullCount;
+
+        for (let i = 0; i < fullCount; i++) {
+          const nextPt = [curPt[0] + unitVec[0], curPt[1] + unitVec[1]];
+          steps.push({
+            from: curPt,
+            to: nextPt,
+            colorKey,
+            startMs: cursorMs,
+            drawDurMs: COPY_DRAW
+          });
+          curPt = nextPt;
+          cursorMs += COPY_DRAW;
+          if (i < fullCount - 1 || frac > 0.01) {
+            cursorMs += SAME_BASIS_GAP;
+          }
+        }
+        if (frac > 0.01) {
+          const nextPt = [curPt[0] + unitVec[0] * frac, curPt[1] + unitVec[1] * frac];
+          const dur = Math.max(240, Math.round(COPY_DRAW * frac));
+          steps.push({
+            from: curPt,
+            to: nextPt,
+            colorKey,
+            startMs: cursorMs,
+            drawDurMs: dur
+          });
+          curPt = nextPt;
+          cursorMs += dur;
+        }
+        return true;
+      };
+
+      const addedPart1 = pushBasisSteps(u1, a, 'c1');
+      const hasPart2 = Math.abs(b) > 1e-6 && Math.hypot(u2[0], u2[1]) > 1e-6;
+      if (addedPart1 && hasPart2) {
+        cursorMs += SWITCH_BASIS_GAP;
+      }
+      pushBasisSteps(u2, b, 'c3');
+
+      seqAnim.colStartTime = now;
+      seqAnim.steps = steps;
+      if (steps.length === 0) {
+        seqAnim.combineStartMs = 0;
+        seqAnim.combineDurMs = 0;
+        seqAnim.totalDurMs = 0;
+      } else {
+        seqAnim.combineStartMs = cursorMs + HOLD_DUR;
+        seqAnim.combineDurMs = COMBINE_DUR;
+        seqAnim.totalDurMs = seqAnim.combineStartMs + COMBINE_DUR;
+      }
+    }
+
+    function triggerResultSequence(cols) {
+      if (!cols || cols.length === 0) return;
+      seqAnim.active = true;
+      seqAnim.queue = cols.slice();
+      seqAnim.queueIdx = 0;
+      setupSeqColumnTiming(seqAnim.queue[0], performance.now());
+      startAnimationLoop();
+    }
 
     const interaction = {
       dragging: null, // { matrix: 'm2'|'m1', col: 0|1 }
@@ -2322,7 +2424,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
     function startAnimationLoop() {
       if (anim.rafId !== null) return;
-      function step() {
+      function step(now) {
         let moving = false;
         const factor = interaction.dragging ? 0.55 : 0.22;
         for (let r = 0; r < 2; r++) {
@@ -2343,7 +2445,21 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
             }
           }
         }
-        renderAllCanvases();
+        if (seqAnim.active) {
+          const elapsed = now - seqAnim.colStartTime;
+          if (elapsed >= seqAnim.totalDurMs) {
+            seqAnim.queueIdx += 1;
+            if (seqAnim.queueIdx < seqAnim.queue.length) {
+              setupSeqColumnTiming(seqAnim.queue[seqAnim.queueIdx], now);
+              moving = true;
+            } else {
+              seqAnim.active = false;
+            }
+          } else {
+            moving = true;
+          }
+        }
+        renderAllCanvases(now);
         if (moving) {
           anim.rafId = requestAnimationFrame(step);
         } else {
@@ -2510,7 +2626,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
     const canvasTransforms = { r: null, m2: null, m1: null };
 
-    function renderAllCanvases() {
+    function renderAllCanvases(now = performance.now()) {
       const colors = getThemeColors();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -2524,10 +2640,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       const v2 = [M1[0][1], M1[1][1]];
       const r1 = [R[0][0], R[1][0]];
       const r2 = [R[0][1], R[1][1]];
-
-      // Scaled decomposition components in R
-      const r1_part1 = [M1[0][0] * u1[0], M1[0][0] * u1[1]];
-      const r2_part1 = [M1[0][1] * u1[0], M1[0][1] * u1[1]];
 
       const f = state.focus;
       const showCol1 = f === 'all' || f === 'r1' || f === 'r11' || f === 'r21';
@@ -2557,38 +2669,75 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         canvasTransforms.r = tf;
         drawGridAndAxes(ctx, w, h, tf, colors);
 
-        // Tip-to-tail scaled vectors for r1 (only when v1 in M1 is hovered/grabbed)
-        if (activeM1Col === 0) {
-          drawArrow(ctx, [0, 0], r1_part1, tf, {
-            color: colors.c9, width: 1.7, dashed: true, alpha: 0.85
-          });
-          drawArrow(ctx, r1_part1, r1, tf, {
-            color: colors.c10, width: 1.7, dashed: true, alpha: 0.85
-          });
-        }
-        // Tip-to-tail scaled vectors for r2 (only when v2 in M1 is hovered/grabbed)
-        if (activeM1Col === 1) {
-          drawArrow(ctx, [0, 0], r2_part1, tf, {
-            color: colors.c9, width: 1.7, dashed: true, alpha: 0.85
-          });
-          drawArrow(ctx, r2_part1, r2, tf, {
-            color: colors.c10, width: 1.7, dashed: true, alpha: 0.85
-          });
-        }
+        if (seqAnim.active) {
+          const activeCol = seqAnim.queue[seqAnim.queueIdx];
+          const otherCol = activeCol === 0 ? 1 : 0;
+          const elapsed = Math.max(0, now - seqAnim.colStartTime);
+          const p3 = elapsed <= seqAnim.combineStartMs
+            ? 0
+            : (seqAnim.combineDurMs > 0 ? Math.min(1, (elapsed - seqAnim.combineStartMs) / seqAnim.combineDurMs) : 1);
 
-        // Result column vectors r1 and r2 (no handles, read-only)
-        drawArrow(ctx, [0, 0], r1, tf, {
-          color: colors.c1,
-          width: showResultCol1 ? 2.8 : 1.6,
-          alpha: showResultCol1 ? 1 : 0.25,
-          label: 'r₁'
-        });
-        drawArrow(ctx, [0, 0], r2, tf, {
-          color: colors.c3,
-          width: showResultCol2 ? 2.8 : 1.6,
-          alpha: showResultCol2 ? 1 : 0.25,
-          label: 'r₂'
-        });
+          // Draw the other result vector muted only if it is not still waiting to animate
+          const otherQueuedLater = seqAnim.queue.indexOf(otherCol) > seqAnim.queueIdx;
+          if (!otherQueuedLater) {
+            const otherVec = otherCol === 0 ? r1 : r2;
+            drawArrow(ctx, [0, 0], otherVec, tf, {
+              color: otherCol === 0 ? colors.c1 : colors.c3,
+              width: 1.6,
+              alpha: 0.25,
+              label: otherCol === 0 ? 'r₁' : 'r₂'
+            });
+          }
+
+          // Target result vector for the animating column
+          const tu1 = [state.m2[0][0], state.m2[1][0]];
+          const tu2 = [state.m2[0][1], state.m2[1][1]];
+          const a = state.m1[0][activeCol];
+          const b = state.m1[1][activeCol];
+          const rTarget = [a * tu1[0] + b * tu2[0], a * tu1[1] + b * tu2[1]];
+
+          const compAlpha = 0.92 * (1 - easeOutCubic(p3));
+          if (compAlpha > 0.01) {
+            for (const st of seqAnim.steps) {
+              if (elapsed <= st.startMs) continue;
+              const rawP = Math.min(1, (elapsed - st.startMs) / st.drawDurMs);
+              const prog = easeOutCubic(rawP);
+              const tip = [
+                st.from[0] + (st.to[0] - st.from[0]) * prog,
+                st.from[1] + (st.to[1] - st.from[1]) * prog
+              ];
+              drawArrow(ctx, st.from, tip, tf, {
+                color: colors[st.colorKey],
+                width: 2.3,
+                alpha: compAlpha
+              });
+            }
+          }
+
+          // Final step: replace with combined result vector
+          if (p3 > 0) {
+            drawArrow(ctx, [0, 0], rTarget, tf, {
+              color: activeCol === 0 ? colors.c1 : colors.c3,
+              width: 2.8,
+              alpha: easeOutCubic(p3),
+              label: activeCol === 0 ? 'r₁' : 'r₂'
+            });
+          }
+        } else {
+          // Result column vectors r1 and r2 (no handles, read-only)
+          drawArrow(ctx, [0, 0], r1, tf, {
+            color: colors.c1,
+            width: showResultCol1 ? 2.8 : 1.6,
+            alpha: showResultCol1 ? 1 : 0.25,
+            label: 'r₁'
+          });
+          drawArrow(ctx, [0, 0], r2, tf, {
+            color: colors.c3,
+            width: showResultCol2 ? 2.8 : 1.6,
+            alpha: showResultCol2 ? 1 : 0.25,
+            label: 'r₂'
+          });
+        }
       }
 
       // 2. Render Matrix M2 (Center Pane)
@@ -2707,7 +2856,12 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         const sy = e.clientY - rect.top;
         const col = findNearestHandle(matKey, sx, sy);
         if (col !== null) {
-          interaction.dragging = { matrix: matKey, col };
+          seqAnim.active = false;
+          interaction.dragging = {
+            matrix: matKey,
+            col,
+            changed: false
+          };
           interaction.hover = { matrix: matKey, col };
           canvas.classList.add('is-dragging');
           canvas.setPointerCapture(e.pointerId);
@@ -2727,9 +2881,14 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           if (!tf) return;
           const [mx, my] = toMath(sx, sy, tf);
           const col = interaction.dragging.col;
-          state[matKey][0][col] = clampCoord(snapVal(mx));
-          state[matKey][1][col] = clampCoord(snapVal(my));
-          updateViz();
+          const nextX = clampCoord(snapVal(mx));
+          const nextY = clampCoord(snapVal(my));
+          if (state[matKey][0][col] !== nextX || state[matKey][1][col] !== nextY) {
+            state[matKey][0][col] = nextX;
+            state[matKey][1][col] = nextY;
+            interaction.dragging.changed = true;
+            updateViz();
+          }
           return;
         }
 
@@ -2750,6 +2909,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
       const endDrag = (e) => {
         if (interaction.dragging && interaction.dragging.matrix === matKey) {
+          const dragInfo = interaction.dragging;
           interaction.dragging = null;
           canvas.classList.remove('is-dragging');
           if (canvas.hasPointerCapture(e.pointerId)) {
@@ -2766,6 +2926,9 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           }
           saveUserState();
           updateReadoutsAndHighlights();
+          if (matKey === 'm1' && dragInfo.changed) {
+            triggerResultSequence([dragInfo.col]);
+          }
           renderAllCanvases();
         }
       };
@@ -2829,9 +2992,18 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         const mat = e.target.dataset.mat;
         const r = Number(e.target.dataset.r);
         const c = Number(e.target.dataset.c);
-        state[mat][r][c] = clampCoord(val);
-        updateViz();
-        saveUserState();
+        const nextVal = clampCoord(val);
+        if (state[mat][r][c] !== nextVal) {
+          state[mat][r][c] = nextVal;
+          if (mat === 'm1') {
+            updateViz();
+            triggerResultSequence([c]);
+          } else {
+            seqAnim.active = false;
+            updateViz();
+          }
+          saveUserState();
+        }
       });
 
       input.addEventListener('mouseenter', (e) => {
