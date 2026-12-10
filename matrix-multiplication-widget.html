@@ -2582,12 +2582,15 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
       if (opts.label) {
         ctx.setLineDash([]);
-        ctx.font = "600 11px 'Google Sans Code', monospace";
+        ctx.font = opts.labelBold
+          ? "700 12px 'Google Sans Code', monospace"
+          : "400 11px 'Google Sans Code', monospace";
         const angle = len > 1 ? Math.atan2(dy, dx) : -Math.PI / 4;
-        const labelDist = opts.handle ? 14 : 11;
+        const labelDist = opts.handle ? 15 : 11;
         const ox = Math.cos(angle) * labelDist;
         const oy = Math.sin(angle) * labelDist;
-        const lx = Math.max(14, Math.min(tf.cx * 2 - 22, hx + ox - 6));
+        const textW = ctx.measureText(opts.label).width;
+        const lx = Math.max(8, Math.min(tf.cx * 2 - textW - 8, hx + ox - textW / 2));
         const ly = Math.max(14, Math.min(tf.cy * 2 - 8, hy + oy + 4));
         ctx.fillStyle = opts.color;
         ctx.fillText(opts.label, lx, ly);
@@ -2773,13 +2776,18 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         const activeU2 = (interaction.dragging?.matrix === 'm2' && interaction.dragging.col === 1) ||
                          (interaction.hover?.matrix === 'm2' && interaction.hover.col === 1);
 
+        const draggingM1Col = interaction.dragging?.matrix === 'm1' ? interaction.dragging.col : null;
+        const u1Label = draggingM1Col !== null ? `×${fmtNum(state.m1[0][draggingM1Col])}` : '';
+        const u2Label = draggingM1Col !== null ? `×${fmtNum(state.m1[1][draggingM1Col])}` : '';
+
         drawArrow(ctx, [0, 0], u1, tf, {
           color: colors.c1,
           width: 2.5,
           handle: true,
           activeHandle: activeU1,
           bgFill: colors.bg,
-          label: 'u₁'
+          label: u1Label,
+          labelBold: true
         });
         drawArrow(ctx, [0, 0], u2, tf, {
           color: colors.c3,
@@ -2787,7 +2795,8 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           handle: true,
           activeHandle: activeU2,
           bgFill: colors.bg,
-          label: 'u₂'
+          label: u2Label,
+          labelBold: true
         });
       }
 
@@ -2811,6 +2820,11 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         const activeV2 = (interaction.dragging?.matrix === 'm1' && interaction.dragging.col === 1) ||
                          (interaction.hover?.matrix === 'm1' && interaction.hover.col === 1);
 
+        const draggingV1 = interaction.dragging?.matrix === 'm1' && interaction.dragging.col === 0;
+        const draggingV2 = interaction.dragging?.matrix === 'm1' && interaction.dragging.col === 1;
+        const v1Label = draggingV1 ? `${fmtNum(state.m1[0][0])},${fmtNum(state.m1[1][0])}` : '';
+        const v2Label = draggingV2 ? `${fmtNum(state.m1[0][1])},${fmtNum(state.m1[1][1])}` : '';
+
         drawArrow(ctx, [0, 0], v1, tf, {
           color: colors.c1,
           width: 2.5,
@@ -2818,7 +2832,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           handle: true,
           activeHandle: activeV1,
           bgFill: colors.bg,
-          label: 'v₁'
+          label: v1Label
         });
         drawArrow(ctx, [0, 0], v2, tf, {
           color: colors.c3,
@@ -2827,7 +2841,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           handle: true,
           activeHandle: activeV2,
           bgFill: colors.bg,
-          label: 'v₂'
+          label: v2Label
         });
       }
     }
