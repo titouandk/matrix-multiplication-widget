@@ -2120,10 +2120,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       border-color: var(--primary);
       background-color: var(--surface-bright);
     }
-    .matrix-cell-input.is-highlighted {
-      background-color: var(--accent-container);
-      border-color: var(--primary);
-    }
     .matrix-cell-readonly {
       display: flex;
       align-items: center;
@@ -2137,10 +2133,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       cursor: default;
       border: 1px solid transparent;
       transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-    .matrix-cell-readonly.is-highlighted {
-      background-color: var(--accent-container);
-      border-color: var(--primary);
     }
 
     @media (max-width: 640px) {
@@ -2397,34 +2389,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       document.getElementById('r-12').textContent = fmtFixed(R[0][1]);
       document.getElementById('r-21').textContent = fmtFixed(R[1][0]);
       document.getElementById('r-22').textContent = fmtFixed(R[1][1]);
-
-      // Highlight relevant matrix cells based on hover
-      document.querySelectorAll('.matrix-cell-input, .matrix-cell-readonly').forEach(el => {
-        el.classList.remove('is-highlighted');
-      });
-
-      const highlightIds = new Set();
-      if (interaction.hover) {
-        const h = interaction.hover;
-        if (h.matrix === 'm1' && h.col === 0) {
-          ['m1-11', 'm1-21', 'r-11', 'r-21'].forEach(id => highlightIds.add(id));
-        } else if (h.matrix === 'm1' && h.col === 1) {
-          ['m1-12', 'm1-22', 'r-12', 'r-22'].forEach(id => highlightIds.add(id));
-        } else if (h.matrix === 'm2' && h.col === 0) {
-          ['m2-11', 'm2-21', 'r-11', 'r-21', 'r-12', 'r-22'].forEach(id => highlightIds.add(id));
-        } else if (h.matrix === 'm2' && h.col === 1) {
-          ['m2-12', 'm2-22', 'r-11', 'r-21', 'r-12', 'r-22'].forEach(id => highlightIds.add(id));
-        } else if (h.matrix === 'r' && h.col === 0) {
-          ['r-11', 'r-21', 'm1-11', 'm1-21'].forEach(id => highlightIds.add(id));
-        } else if (h.matrix === 'r' && h.col === 1) {
-          ['r-12', 'r-22', 'm1-12', 'm1-22'].forEach(id => highlightIds.add(id));
-        }
-      }
-
-      highlightIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('is-highlighted');
-      });
     }
 
     function getViewportTransform(w, h) {
