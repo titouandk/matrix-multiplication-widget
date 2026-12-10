@@ -2516,12 +2516,29 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       ];
     }
 
+    const HANDLE_OFFSET = 9;
+
+    function getHandleScreenPos(pt, tf) {
+      const p0 = toScreen([0, 0], tf);
+      const p1 = toScreen(pt, tf);
+      const dx = p1.x - p0.x;
+      const dy = p1.y - p0.y;
+      const len = Math.hypot(dx, dy);
+      if (len <= 1) return p1;
+      return {
+        x: p1.x + (dx / len) * HANDLE_OFFSET,
+        y: p1.y + (dy / len) * HANDLE_OFFSET
+      };
+    }
+
     function drawArrow(ctx, fromPt, toPt, tf, opts) {
       const p0 = toScreen(fromPt, tf);
       const p1 = toScreen(toPt, tf);
       const dx = p1.x - p0.x;
       const dy = p1.y - p0.y;
       const len = Math.hypot(dx, dy);
+      const ux = len > 1 ? dx / len : 0;
+      const uy = len > 1 ? dy / len : 0;
 
       ctx.save();
       ctx.globalAlpha = opts.alpha ?? 1;
@@ -2549,10 +2566,13 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         ctx.fill();
       }
 
+      const hx = p1.x + (opts.handle && len > 1 ? ux * HANDLE_OFFSET : 0);
+      const hy = p1.y + (opts.handle && len > 1 ? uy * HANDLE_OFFSET : 0);
+
       if (opts.handle) {
         ctx.setLineDash([]);
         ctx.beginPath();
-        ctx.arc(p1.x, p1.y, opts.activeHandle ? 7.5 : 5.5, 0, Math.PI * 2);
+        ctx.arc(hx, hy, opts.activeHandle ? 7.5 : 5.5, 0, Math.PI * 2);
         ctx.fillStyle = opts.bgFill;
         ctx.fill();
         ctx.lineWidth = 2.2;
@@ -2564,10 +2584,11 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         ctx.setLineDash([]);
         ctx.font = "600 11px 'Google Sans Code', monospace";
         const angle = len > 1 ? Math.atan2(dy, dx) : -Math.PI / 4;
-        const ox = Math.cos(angle) * 11;
-        const oy = Math.sin(angle) * 11;
-        const lx = Math.max(14, Math.min(tf.cx * 2 - 22, p1.x + ox - 6));
-        const ly = Math.max(14, Math.min(tf.cy * 2 - 8, p1.y + oy + 4));
+        const labelDist = opts.handle ? 14 : 11;
+        const ox = Math.cos(angle) * labelDist;
+        const oy = Math.sin(angle) * labelDist;
+        const lx = Math.max(14, Math.min(tf.cx * 2 - 22, hx + ox - 6));
+        const ly = Math.max(14, Math.min(tf.cy * 2 - 8, hy + oy + 4));
         ctx.fillStyle = opts.color;
         ctx.fillText(opts.label, lx, ly);
       }
@@ -2836,8 +2857,12 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       let best = null;
       let minDist = 18;
       for (const item of tips) {
-        const sp = toScreen(item.pt, tf);
-        const d = Math.hypot(sp.x - sx, sp.y - sy);
+        const tipSp = toScreen(item.pt, tf);
+        const handleSp = getHandleScreenPos(item.pt, tf);
+        const d = Math.min(
+          Math.hypot(handleSp.x - sx, handleSp.y - sy),
+          Math.hypot(tipSp.x - sx, tipSp.y - sy)
+        );
         if (d <= minDist) {
           minDist = d;
           best = item.col;
