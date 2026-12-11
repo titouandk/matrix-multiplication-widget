@@ -2583,13 +2583,16 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
       if (opts.label && (!Array.isArray(opts.label) || opts.label.length > 0)) {
         ctx.setLineDash([]);
-        ctx.font = opts.labelBold
+        const baseFont = opts.labelBold
           ? "700 12px 'Google Sans Code', monospace"
           : "400 11px 'Google Sans Code', monospace";
         const segments = Array.isArray(opts.label)
           ? opts.label
           : [{ text: String(opts.label), color: opts.color }];
-        const textW = segments.reduce((sum, seg) => sum + ctx.measureText(seg.text).width, 0);
+        const textW = segments.reduce((sum, seg) => {
+          ctx.font = seg.font || baseFont;
+          return sum + ctx.measureText(seg.text).width;
+        }, 0);
         const textH = opts.labelBold ? 11 : 10;
         const canvasW = tf.cx * 2;
         const canvasH = tf.cy * 2;
@@ -2635,11 +2638,15 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           ly = Math.max(14, Math.min(canvasH - 8, hy + oy + 4));
         }
 
+        const baseAlpha = ctx.globalAlpha;
         for (const seg of segments) {
+          ctx.font = seg.font || baseFont;
+          ctx.globalAlpha = seg.alpha !== undefined ? baseAlpha * seg.alpha : baseAlpha;
           ctx.fillStyle = seg.color || opts.color;
           ctx.fillText(seg.text, lx, ly);
           lx += ctx.measureText(seg.text).width;
         }
+        ctx.globalAlpha = baseAlpha;
       }
       ctx.restore();
     }
@@ -2869,17 +2876,23 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
         const draggingV1 = interaction.dragging?.matrix === 'm1' && interaction.dragging.col === 0;
         const draggingV2 = interaction.dragging?.matrix === 'm1' && interaction.dragging.col === 1;
+        const commaSeg = {
+          text: ',',
+          color: colors.textMuted,
+          font: "400 11px 'Google Sans Code', monospace",
+          alpha: 0.72
+        };
         const v1Label = draggingV1
           ? [
               { text: fmtNum(state.m1[0][0]), color: colors.c1 },
-              { text: ',', color: colors.textMuted },
+              commaSeg,
               { text: fmtNum(state.m1[1][0]), color: colors.c3 }
             ]
           : '';
         const v2Label = draggingV2
           ? [
               { text: fmtNum(state.m1[0][1]), color: colors.c1 },
-              { text: ',', color: colors.textMuted },
+              commaSeg,
               { text: fmtNum(state.m1[1][1]), color: colors.c3 }
             ]
           : '';
