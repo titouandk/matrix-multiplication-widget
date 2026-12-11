@@ -2386,8 +2386,9 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     }
 
     const interaction = {
-      dragging: null, // { matrix: 'm2'|'m1', col: 0|1 }
-      hover: null     // { matrix: 'm2'|'m1'|'r', col: 0|1, row?: 0|1 }
+      dragging: null,    // { matrix: 'm2'|'m1', col: 0|1, changed: boolean }
+      hover: null,       // { matrix: 'm2'|'m1'|'r', col: 0|1, row?: 0|1 }
+      hoveredPane: null  // 'm2'|'m1'|null
     };
 
     function fmtNum(n) {
@@ -2580,20 +2581,26 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         ctx.stroke();
       }
 
-      if (opts.label) {
+      if (opts.label && (!Array.isArray(opts.label) || opts.label.length > 0)) {
         ctx.setLineDash([]);
         ctx.font = opts.labelBold
           ? "700 12px 'Google Sans Code', monospace"
           : "400 11px 'Google Sans Code', monospace";
+        const segments = Array.isArray(opts.label)
+          ? opts.label
+          : [{ text: String(opts.label), color: opts.color }];
         const angle = len > 1 ? Math.atan2(dy, dx) : -Math.PI / 4;
         const labelDist = opts.handle ? 15 : 11;
         const ox = Math.cos(angle) * labelDist;
         const oy = Math.sin(angle) * labelDist;
-        const textW = ctx.measureText(opts.label).width;
-        const lx = Math.max(8, Math.min(tf.cx * 2 - textW - 8, hx + ox - textW / 2));
+        const textW = segments.reduce((sum, seg) => sum + ctx.measureText(seg.text).width, 0);
+        let lx = Math.max(8, Math.min(tf.cx * 2 - textW - 8, hx + ox - textW / 2));
         const ly = Math.max(14, Math.min(tf.cy * 2 - 8, hy + oy + 4));
-        ctx.fillStyle = opts.color;
-        ctx.fillText(opts.label, lx, ly);
+        for (const seg of segments) {
+          ctx.fillStyle = seg.color || opts.color;
+          ctx.fillText(seg.text, lx, ly);
+          lx += ctx.measureText(seg.text).width;
+        }
       }
       ctx.restore();
     }
@@ -2779,11 +2786,12 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         const draggingM1Col = interaction.dragging?.matrix === 'm1' ? interaction.dragging.col : null;
         const u1Label = draggingM1Col !== null ? `×${fmtNum(state.m1[0][draggingM1Col])}` : '';
         const u2Label = draggingM1Col !== null ? `×${fmtNum(state.m1[1][draggingM1Col])}` : '';
+        const showM2Handles = interaction.hoveredPane === 'm2' || interaction.dragging?.matrix === 'm2';
 
         drawArrow(ctx, [0, 0], u1, tf, {
           color: colors.c1,
           width: 2.5,
-          handle: true,
+          handle: showM2Handles,
           activeHandle: activeU1,
           bgFill: colors.bg,
           label: u1Label,
@@ -2792,7 +2800,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         drawArrow(ctx, [0, 0], u2, tf, {
           color: colors.c3,
           width: 2.5,
-          handle: true,
+          handle: showM2Handles,
           activeHandle: activeU2,
           bgFill: colors.bg,
           label: u2Label,
@@ -2822,14 +2830,28 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
         const draggingV1 = interaction.dragging?.matrix === 'm1' && interaction.dragging.col === 0;
         const draggingV2 = interaction.dragging?.matrix === 'm1' && interaction.dragging.col === 1;
-        const v1Label = draggingV1 ? `${fmtNum(state.m1[0][0])},${fmtNum(state.m1[1][0])}` : '';
-        const v2Label = draggingV2 ? `${fmtNum(state.m1[0][1])},${fmtNum(state.m1[1][1])}` : '';
+        const v1Label = draggingV1
+          ? [
+              { text: fmtNum(state.m1[0][0]), color: colors.c1 },
+              { text: ',', color: colors.textMuted },
+              { text: fmtNum(state.m1[1][0]), color: colors.c3 }
+            ]
+          : '';
+        const v2Label = draggingV2
+          ? [
+              { text: fmtNum(state.m1[0][1]), color: colors.c1 },
+              { text: ',', color: colors.textMuted },
+              { text: fmtNum(state.m1[1][1]), color: colors.c3 }
+            ]
+          : '';
+
+        const showM1Handles = interaction.hoveredPane === 'm1' || interaction.dragging?.matrix === 'm1';
 
         drawArrow(ctx, [0, 0], v1, tf, {
           color: colors.c1,
           width: 2.5,
           alpha: showCol1 ? 1 : 0.3,
-          handle: true,
+          handle: showM1Handles,
           activeHandle: activeV1,
           bgFill: colors.bg,
           label: v1Label
@@ -2838,7 +2860,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           color: colors.c3,
           width: 2.5,
           alpha: showCol2 ? 1 : 0.3,
-          handle: true,
+          handle: showM1Handles,
           activeHandle: activeV2,
           bgFill: colors.bg,
           label: v2Label
@@ -2977,6 +2999,24 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
     attachCanvasDrag('canvas-m2', 'm2');
     attachCanvasDrag('canvas-m1', 'm1');
+
+    // Show vector handles only when hovering the corresponding M1/M2 widget
+    [['pane-m2', 'm2'], ['pane-m1', 'm1']].forEach(([paneId, matKey]) => {
+      const paneEl = document.getElementById(paneId);
+      if (!paneEl) return;
+      paneEl.addEventListener('pointerenter', () => {
+        if (interaction.hoveredPane !== matKey) {
+          interaction.hoveredPane = matKey;
+          renderAllCanvases();
+        }
+      });
+      paneEl.addEventListener('pointerleave', () => {
+        if (interaction.hoveredPane === matKey) {
+          interaction.hoveredPane = null;
+          renderAllCanvases();
+        }
+      });
+    });
 
     // Hover on Result R canvas to highlight columns
     const canvasR = document.getElementById('canvas-r');
