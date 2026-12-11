@@ -2074,15 +2074,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       gap: 4px;
       min-height: 22px;
     }
-    .pane-badge {
-      font-family: var(--ff-mono);
-      font-size: 12px;
-      line-height: 16px;
-      padding: 2px 8px;
-      border-radius: var(--r-full, 999px);
-      background-color: var(--surface-bright);
-      color: var(--on-surface-variant);
-    }
     button.pane-lock-btn,
     button.pane-lock-btn[aria-pressed="true"] {
       display: inline-flex;
@@ -2349,7 +2340,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         <div class="pane-card" id="pane-m1">
           <div class="pane-header">
             <span class="lumi-body-m-emphasized">Matrix M₁</span>
-            <span class="pane-badge">Drag me!</span>
           </div>
           <div class="widget-viewport">
             <div class="viewport-inner">
@@ -2404,13 +2394,16 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       totalDurMs: 0
     };
 
-    // Intro quad-pulse on M1 handles 1s after page load (snappy heartbeat-like scale)
+    // Intro double-pulse on M1 handles 2s after page load, replayed once after a 1s pause
     const introPulse = {
       active: false,
       scheduled: false,
       showHandles: true,
       startTime: null,
-      pulses: 4,
+      remainingPlays: 2,
+      replayDelayMs: 1000,
+      timerId: null,
+      pulses: 2,
       attackMs: 110,
       dipMs: 120,
       kickMs: 100,
@@ -2444,16 +2437,33 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       return 0.5 * (1 + Math.cos(Math.PI * u));
     }
 
+    function dismissIntroPulse() {
+      introPulse.active = false;
+      introPulse.showHandles = false;
+      introPulse.remainingPlays = 0;
+      if (introPulse.timerId !== null) {
+        clearTimeout(introPulse.timerId);
+        introPulse.timerId = null;
+      }
+    }
+
+    function triggerIntroPulseAfter(delayMs) {
+      if (introPulse.timerId !== null) clearTimeout(introPulse.timerId);
+      introPulse.timerId = setTimeout(() => {
+        introPulse.timerId = null;
+        if (!introPulse.showHandles || introPulse.remainingPlays <= 0) return;
+        introPulse.remainingPlays -= 1;
+        introPulse.active = true;
+        introPulse.startTime = null;
+        startAnimationLoop();
+      }, delayMs);
+    }
+
     function scheduleIntroPulse() {
       if (introPulse.scheduled) return;
       introPulse.scheduled = true;
       const startAfterDelay = () => {
-        setTimeout(() => {
-          if (!introPulse.showHandles) return;
-          introPulse.active = true;
-          introPulse.startTime = null;
-          startAnimationLoop();
-        }, 1000);
+        triggerIntroPulseAfter(2000);
       };
       if (document.readyState === 'complete') {
         startAfterDelay();
@@ -2631,6 +2641,9 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           if (introPulse.startTime === null) introPulse.startTime = now;
           if (now - introPulse.startTime >= getIntroPulseTotalDur()) {
             introPulse.active = false;
+            if (introPulse.showHandles && introPulse.remainingPlays > 0) {
+              triggerIntroPulseAfter(introPulse.replayDelayMs);
+            }
           } else {
             moving = true;
           }
@@ -2776,13 +2789,13 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       if (opts.handle) {
         const pulse = opts.handlePulse || 0;
         const baseR = opts.activeHandle ? 7.5 : 5.5;
-        const r = baseR + pulse * 4.0;
+        const r = baseR + pulse * 7.0;
         ctx.setLineDash([]);
         ctx.beginPath();
         ctx.arc(hx, hy, r, 0, Math.PI * 2);
         ctx.fillStyle = opts.bgFill;
         ctx.fill();
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2.2 + pulse * 0.8;
         ctx.strokeStyle = opts.color;
         ctx.stroke();
       }
@@ -3104,8 +3117,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           : '';
 
         if (interaction.dragging?.matrix === 'm1') {
-          introPulse.active = false;
-          introPulse.showHandles = false;
+          dismissIntroPulse();
         }
         const showM1Handles = introPulse.showHandles || interaction.hoveredPane === 'm1' || interaction.dragging?.matrix === 'm1';
 
@@ -3304,7 +3316,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         }
       });
       paneEl.addEventListener('pointerleave', () => {
-        if (matKey === 'm1') introPulse.showHandles = false;
+        if (matKey === 'm1') dismissIntroPulse();
         if (interaction.hoveredPane === matKey) {
           interaction.hoveredPane = null;
           renderAllCanvases();
