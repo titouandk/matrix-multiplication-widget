@@ -2069,17 +2069,61 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     }
     .pane-header {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 4px;
+      min-height: 22px;
     }
     .pane-badge {
       font-family: var(--ff-mono);
       font-size: 12px;
+      line-height: 16px;
       padding: 2px 8px;
       border-radius: var(--r-full, 999px);
       background-color: var(--surface-bright);
       color: var(--on-surface-variant);
+    }
+    button.pane-lock-btn,
+    button.pane-lock-btn[aria-pressed="true"] {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 0;
+      font-family: var(--ff-mono);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 16px;
+      padding: 2px 8px;
+      border-radius: var(--r-full, 999px);
+      background-color: var(--surface-bright);
+      color: var(--on-surface-variant);
+      border: 1px solid var(--stroke-default, rgba(0, 0, 0, 0.12));
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    button.pane-lock-btn:hover,
+    button.pane-lock-btn:focus-visible,
+    button.pane-lock-btn[aria-pressed="true"]:hover,
+    button.pane-lock-btn[aria-pressed="true"]:focus-visible {
+      background-color: var(--surface-bright);
+      color: var(--on-surface);
+      border-color: var(--on-surface-variant);
+      outline: none;
+    }
+    .pane-lock-btn svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+    .pane-lock-btn .lock-icon-locked {
+      display: none;
+    }
+    .pane-lock-btn.is-locked .lock-icon-locked {
+      display: block;
+    }
+    .pane-lock-btn.is-locked .lock-icon-unlocked {
+      display: none;
     }
     .widget-viewport {
       position: relative;
@@ -2107,6 +2151,9 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     }
     .interactive-canvas.is-dragging {
       cursor: grabbing;
+    }
+    .interactive-canvas.is-locked {
+      cursor: default;
     }
     .matrix-box-wrap {
       display: flex;
@@ -2150,6 +2197,10 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       outline: none;
       border-color: var(--primary);
       background-color: var(--surface-bright);
+    }
+    .matrix-cell-input:disabled {
+      cursor: default;
+      opacity: 0.72;
     }
     .matrix-cell-readonly {
       display: flex;
@@ -2266,19 +2317,30 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         <div class="pane-card" id="pane-m2">
           <div class="pane-header">
             <span class="lumi-body-m-emphasized">Matrix M₂</span>
+            <button type="button" id="btn-lock-m2" class="pane-lock-btn is-locked" aria-pressed="true" aria-label="Unlock matrix M2" title="Unlock matrix M2">
+              <svg class="lock-icon-unlocked" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="7" width="10" height="7" rx="1.8"/>
+                <path d="M5.5 7V5a2.5 2.5 0 0 1 4.9-.7"/>
+              </svg>
+              <svg class="lock-icon-locked" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="7" width="10" height="7" rx="1.8"/>
+                <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>
+              </svg>
+              <span class="lock-label">Unlock</span>
+            </button>
           </div>
           <div class="widget-viewport">
             <div class="viewport-inner">
-              <canvas id="canvas-m2" class="interactive-canvas" tabindex="0" aria-label="Matrix M2 interactive vector space. Drag tips u1 and u2."></canvas>
+              <canvas id="canvas-m2" class="interactive-canvas is-locked" tabindex="0" aria-label="Matrix M2 vector space (locked)."></canvas>
             </div>
           </div>
           <div class="matrix-box-wrap">
             <span class="matrix-label">M₂ =</span>
             <div class="matrix-brackets" aria-label="Editable matrix M2">
-              <input type="number" step="1" class="matrix-cell-input" id="m2-11" value="1" aria-label="M2 row 1 column 1" data-mat="m2" data-r="0" data-c="0" />
-              <input type="number" step="1" class="matrix-cell-input" id="m2-12" value="1" aria-label="M2 row 1 column 2" data-mat="m2" data-r="0" data-c="1" />
-              <input type="number" step="1" class="matrix-cell-input" id="m2-21" value="0" aria-label="M2 row 2 column 1" data-mat="m2" data-r="1" data-c="0" />
-              <input type="number" step="1" class="matrix-cell-input" id="m2-22" value="1" aria-label="M2 row 2 column 2" data-mat="m2" data-r="1" data-c="1" />
+              <input type="number" step="1" class="matrix-cell-input" id="m2-11" value="1" aria-label="M2 row 1 column 1" data-mat="m2" data-r="0" data-c="0" disabled />
+              <input type="number" step="1" class="matrix-cell-input" id="m2-12" value="1" aria-label="M2 row 1 column 2" data-mat="m2" data-r="0" data-c="1" disabled />
+              <input type="number" step="1" class="matrix-cell-input" id="m2-21" value="0" aria-label="M2 row 2 column 1" data-mat="m2" data-r="1" data-c="0" disabled />
+              <input type="number" step="1" class="matrix-cell-input" id="m2-22" value="1" aria-label="M2 row 2 column 2" data-mat="m2" data-r="1" data-c="1" disabled />
             </div>
           </div>
         </div>
@@ -2318,6 +2380,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     const state = {
       focus: 'all',
       snapGrid: true,
+      m2Locked: true,
       m2: [[1, 1], [0, 1]],
       m1: [[1, 0], [0, 1]]
     };
@@ -2597,8 +2660,36 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       }
     }
 
+    function syncM2LockUI() {
+      const locked = Boolean(state.m2Locked);
+      const btn = document.getElementById('btn-lock-m2');
+      if (btn) {
+        btn.classList.toggle('is-locked', locked);
+        btn.setAttribute('aria-pressed', String(locked));
+        const labelText = locked ? 'Unlock matrix M2' : 'Lock matrix M2';
+        btn.setAttribute('aria-label', labelText);
+        btn.setAttribute('title', labelText);
+        const textEl = btn.querySelector('.lock-label');
+        if (textEl) textEl.textContent = locked ? 'Unlock' : 'Lock';
+      }
+      const cM2 = document.getElementById('canvas-m2');
+      if (cM2) {
+        cM2.classList.toggle('is-locked', locked);
+        cM2.setAttribute(
+          'aria-label',
+          locked
+            ? 'Matrix M2 vector space (locked).'
+            : 'Matrix M2 interactive vector space. Drag tips u1 and u2.'
+        );
+      }
+      document.querySelectorAll('.matrix-cell-input[data-mat="m2"]').forEach((input) => {
+        input.disabled = locked;
+      });
+    }
+
     function syncControlsFromState() {
       syncInputsFromState();
+      syncM2LockUI();
     }
 
     function updateReadoutsAndHighlights() {
@@ -2947,7 +3038,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         const draggingM1Col = interaction.dragging?.matrix === 'm1' ? interaction.dragging.col : null;
         const u1Label = draggingM1Col !== null ? `×${fmtNum(state.m1[0][draggingM1Col])}` : '';
         const u2Label = draggingM1Col !== null ? `×${fmtNum(state.m1[1][draggingM1Col])}` : '';
-        const showM2Handles = interaction.hoveredPane === 'm2' || interaction.dragging?.matrix === 'm2';
+        const showM2Handles = !state.m2Locked && (interaction.hoveredPane === 'm2' || interaction.dragging?.matrix === 'm2');
 
         drawArrow(ctx, [0, 0], u1, tf, {
           color: colors.c1,
@@ -3084,6 +3175,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       if (!canvas) return;
 
       canvas.addEventListener('pointerdown', (e) => {
+        if (matKey === 'm2' && state.m2Locked) return;
         const rect = canvas.getBoundingClientRect();
         const sx = e.clientX - rect.left;
         const sy = e.clientY - rect.top;
@@ -3105,6 +3197,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       });
 
       canvas.addEventListener('pointermove', (e) => {
+        if (matKey === 'm2' && state.m2Locked) return;
         const rect = canvas.getBoundingClientRect();
         const sx = e.clientX - rect.left;
         const sy = e.clientY - rect.top;
@@ -3180,6 +3273,26 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     attachCanvasDrag('canvas-m2', 'm2');
     attachCanvasDrag('canvas-m1', 'm1');
 
+    const lockM2Btn = document.getElementById('btn-lock-m2');
+    if (lockM2Btn) {
+      lockM2Btn.addEventListener('click', () => {
+        state.m2Locked = !state.m2Locked;
+        if (state.m2Locked) {
+          if (interaction.dragging?.matrix === 'm2') {
+            interaction.dragging = null;
+            document.getElementById('canvas-m2')?.classList.remove('is-dragging');
+          }
+          if (interaction.hover?.matrix === 'm2') {
+            interaction.hover = null;
+          }
+        }
+        syncM2LockUI();
+        saveUserState();
+        updateReadoutsAndHighlights();
+        renderAllCanvases();
+      });
+    }
+
     // Show vector handles only when hovering the corresponding M1/M2 widget
     [['pane-m2', 'm2'], ['pane-m1', 'm1']].forEach(([paneId, matKey]) => {
       const paneEl = document.getElementById(paneId);
@@ -3239,9 +3352,10 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     // Numeric inputs for M2 and M1
     document.querySelectorAll('.matrix-cell-input').forEach((input) => {
       input.addEventListener('input', (e) => {
+        const mat = e.target.dataset.mat;
+        if (mat === 'm2' && state.m2Locked) return;
         const val = parseFloat(e.target.value);
         if (!Number.isFinite(val)) return;
-        const mat = e.target.dataset.mat;
         const r = Number(e.target.dataset.r);
         const c = Number(e.target.dataset.c);
         const nextVal = clampCoord(val);
@@ -3290,6 +3404,9 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       if (isValidMatrix2x2(raw.m1)) {
         state.m1 = raw.m1.map(r => r.map(v => clampCoord(Number(v))));
       }
+      if (typeof raw.m2Locked === 'boolean') {
+        state.m2Locked = raw.m2Locked;
+      }
       syncControlsFromState();
       updateViz();
       return true;
@@ -3299,7 +3416,8 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       if (window.pageVault?.save) {
         window.pageVault.save('viz.state', {
           m2: state.m2.map(r => r.slice()),
-          m1: state.m1.map(r => r.slice())
+          m1: state.m1.map(r => r.slice()),
+          m2Locked: Boolean(state.m2Locked)
         }).catch(() => {});
       }
     }
