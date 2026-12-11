@@ -1984,7 +1984,10 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       margin: 0;
       padding: 0;
       overflow-x: hidden;
-      overflow-y: hidden;
+      overflow-y: auto;
+    }
+    body {
+      padding: clamp(16px, 3vw, 32px);
     }
     .widget-container {
       width: 100%;
