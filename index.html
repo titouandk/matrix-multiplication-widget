@@ -2073,6 +2073,14 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       justify-content: space-between;
       gap: 4px;
     }
+    .pane-badge {
+      font-family: var(--ff-mono);
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: var(--r-full, 999px);
+      background-color: var(--surface-bright);
+      color: var(--on-surface-variant);
+    }
     .widget-viewport {
       position: relative;
       width: 100%;
@@ -2279,6 +2287,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         <div class="pane-card" id="pane-m1">
           <div class="pane-header">
             <span class="lumi-body-m-emphasized">Matrix M₁</span>
+            <span class="pane-badge">Drag me!</span>
           </div>
           <div class="widget-viewport">
             <div class="viewport-inner">
@@ -2331,6 +2340,64 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       combineDurMs: 500,
       totalDurMs: 0
     };
+
+    // Intro quad-pulse on M1 handles 1s after page load (snappy heartbeat-like scale)
+    const introPulse = {
+      active: false,
+      scheduled: false,
+      showHandles: true,
+      startTime: null,
+      pulses: 4,
+      attackMs: 110,
+      dipMs: 120,
+      kickMs: 100,
+      settleMs: 230,
+      dipLevel: 0.38
+    };
+
+    function getIntroPulseTotalDur() {
+      return introPulse.attackMs + (introPulse.pulses - 1) * (introPulse.dipMs + introPulse.kickMs) + introPulse.settleMs;
+    }
+
+    function evalIntroPulse(elapsed) {
+      const total = getIntroPulseTotalDur();
+      if (elapsed < 0 || elapsed >= total) return 0;
+      if (elapsed < introPulse.attackMs) {
+        const u = elapsed / introPulse.attackMs;
+        return 1 - Math.pow(1 - u, 3);
+      }
+      const repeatMs = introPulse.dipMs + introPulse.kickMs;
+      const repeatsEnd = introPulse.attackMs + (introPulse.pulses - 1) * repeatMs;
+      if (elapsed < repeatsEnd) {
+        const inRepeat = (elapsed - introPulse.attackMs) % repeatMs;
+        if (inRepeat < introPulse.dipMs) {
+          const u = inRepeat / introPulse.dipMs;
+          return 1 - (1 - introPulse.dipLevel) * (0.5 - 0.5 * Math.cos(Math.PI * u));
+        }
+        const u = (inRepeat - introPulse.dipMs) / introPulse.kickMs;
+        return introPulse.dipLevel + (1 - introPulse.dipLevel) * (1 - Math.pow(1 - u, 3));
+      }
+      const u = (elapsed - repeatsEnd) / introPulse.settleMs;
+      return 0.5 * (1 + Math.cos(Math.PI * u));
+    }
+
+    function scheduleIntroPulse() {
+      if (introPulse.scheduled) return;
+      introPulse.scheduled = true;
+      const startAfterDelay = () => {
+        setTimeout(() => {
+          if (!introPulse.showHandles) return;
+          introPulse.active = true;
+          introPulse.startTime = null;
+          startAnimationLoop();
+        }, 1000);
+      };
+      if (document.readyState === 'complete') {
+        startAfterDelay();
+      } else {
+        window.addEventListener('load', startAfterDelay, { once: true });
+      }
+    }
 
     function easeOutCubic(t) {
       const c = Math.max(0, Math.min(1, t));
@@ -2497,6 +2564,14 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
             moving = true;
           }
         }
+        if (introPulse.active) {
+          if (introPulse.startTime === null) introPulse.startTime = now;
+          if (now - introPulse.startTime >= getIntroPulseTotalDur()) {
+            introPulse.active = false;
+          } else {
+            moving = true;
+          }
+        }
         renderAllCanvases(now);
         if (moving) {
           anim.rafId = requestAnimationFrame(step);
@@ -2608,9 +2683,12 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       const hy = p1.y + (opts.handle && len > 1 ? uy * HANDLE_OFFSET : 0);
 
       if (opts.handle) {
+        const pulse = opts.handlePulse || 0;
+        const baseR = opts.activeHandle ? 7.5 : 5.5;
+        const r = baseR + pulse * 4.0;
         ctx.setLineDash([]);
         ctx.beginPath();
-        ctx.arc(hx, hy, opts.activeHandle ? 7.5 : 5.5, 0, Math.PI * 2);
+        ctx.arc(hx, hy, r, 0, Math.PI * 2);
         ctx.fillStyle = opts.bgFill;
         ctx.fill();
         ctx.lineWidth = 2.2;
@@ -2934,7 +3012,16 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
             ]
           : '';
 
-        const showM1Handles = interaction.hoveredPane === 'm1' || interaction.dragging?.matrix === 'm1';
+        if (interaction.dragging?.matrix === 'm1') {
+          introPulse.active = false;
+          introPulse.showHandles = false;
+        }
+        const showM1Handles = introPulse.showHandles || interaction.hoveredPane === 'm1' || interaction.dragging?.matrix === 'm1';
+
+        let m1HandlePulse = 0;
+        if (introPulse.active && introPulse.startTime !== null) {
+          m1HandlePulse = evalIntroPulse(now - introPulse.startTime);
+        }
 
         drawArrow(ctx, [0, 0], v1, tf, {
           color: colors.c1,
@@ -2942,6 +3029,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           alpha: showCol1 ? 1 : 0.3,
           handle: showM1Handles,
           activeHandle: activeV1,
+          handlePulse: m1HandlePulse,
           bgFill: colors.bg,
           label: v1Label,
           labelBold: true
@@ -2952,6 +3040,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           alpha: showCol2 ? 1 : 0.3,
           handle: showM1Handles,
           activeHandle: activeV2,
+          handlePulse: m1HandlePulse,
           bgFill: colors.bg,
           label: v2Label,
           labelBold: true
@@ -3102,6 +3191,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         }
       });
       paneEl.addEventListener('pointerleave', () => {
+        if (matKey === 'm1') introPulse.showHandles = false;
         if (interaction.hoveredPane === matKey) {
           interaction.hoveredPane = null;
           renderAllCanvases();
@@ -3218,6 +3308,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       if (!window.pageVault) {
         syncControlsFromState();
         updateViz();
+        scheduleIntroPulse();
         return;
       }
       window.pageVault.onRestore?.(async () => {
@@ -3227,10 +3318,14 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       try {
         await window.pageVault.ready;
         const saved = await window.pageVault.load('viz.state');
-        if (saved !== undefined && applySavedState(saved)) return;
+        if (saved !== undefined && applySavedState(saved)) {
+          scheduleIntroPulse();
+          return;
+        }
       } catch (_) {}
       syncControlsFromState();
       updateViz();
+      scheduleIntroPulse();
     })();
 
     const applyTheme = t => {
