@@ -2589,13 +2589,52 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         const segments = Array.isArray(opts.label)
           ? opts.label
           : [{ text: String(opts.label), color: opts.color }];
-        const angle = len > 1 ? Math.atan2(dy, dx) : -Math.PI / 4;
-        const labelDist = opts.handle ? 15 : 11;
-        const ox = Math.cos(angle) * labelDist;
-        const oy = Math.sin(angle) * labelDist;
         const textW = segments.reduce((sum, seg) => sum + ctx.measureText(seg.text).width, 0);
-        let lx = Math.max(8, Math.min(tf.cx * 2 - textW - 8, hx + ox - textW / 2));
-        const ly = Math.max(14, Math.min(tf.cy * 2 - 8, hy + oy + 4));
+        const textH = opts.labelBold ? 11 : 10;
+        const canvasW = tf.cx * 2;
+        const canvasH = tf.cy * 2;
+        let lx;
+        let ly;
+
+        if (opts.handle) {
+          const rHandle = opts.activeHandle ? 9 : 7;
+          const gap = rHandle + 5;
+          const pad = 6;
+          const clampedCenterX = Math.max(pad, Math.min(canvasW - textW - pad, hx - textW / 2));
+          const clampedCenterY = Math.max(pad + textH, Math.min(canvasH - pad, hy + textH / 2 - 1));
+          const candidates = [
+            { x: clampedCenterX, y: hy - gap },                 // above handle
+            { x: clampedCenterX, y: hy + gap + textH },         // below handle
+            { x: hx + gap, y: clampedCenterY },                 // right of handle
+            { x: hx - gap - textW, y: clampedCenterY }          // left of handle
+          ];
+          const inBounds = candidates.filter(
+            (c) => c.x >= pad && c.x + textW <= canvasW - pad && c.y - textH >= pad && c.y <= canvasH - pad
+          );
+          const pool = inBounds.length > 0 ? inBounds : candidates;
+          const refX = len > 1 ? p1.x : tf.cx;
+          const refY = len > 1 ? p1.y : tf.cy + 10;
+          let best = pool[0];
+          let bestScore = -Infinity;
+          for (const c of pool) {
+            const cx = c.x + textW / 2;
+            const cy = c.y - textH / 2;
+            const score = Math.hypot(cx - refX, cy - refY);
+            if (score > bestScore) {
+              bestScore = score;
+              best = c;
+            }
+          }
+          lx = Math.max(pad, Math.min(canvasW - textW - pad, best.x));
+          ly = Math.max(pad + textH, Math.min(canvasH - pad, best.y));
+        } else {
+          const angle = len > 1 ? Math.atan2(dy, dx) : -Math.PI / 4;
+          const ox = Math.cos(angle) * 11;
+          const oy = Math.sin(angle) * 11;
+          lx = Math.max(8, Math.min(canvasW - textW - 8, hx + ox - textW / 2));
+          ly = Math.max(14, Math.min(canvasH - 8, hy + oy + 4));
+        }
+
         for (const seg of segments) {
           ctx.fillStyle = seg.color || opts.color;
           ctx.fillText(seg.text, lx, ly);
