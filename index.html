@@ -3125,7 +3125,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         const draggingM1Col = interaction.dragging?.matrix === 'm1' ? interaction.dragging.col : null;
         const u1Label = draggingM1Col !== null ? `×${fmtNum(state.m1[0][draggingM1Col])}` : '';
         const u2Label = draggingM1Col !== null ? `×${fmtNum(state.m1[1][draggingM1Col])}` : '';
-        const showM2Handles = !state.m2Locked && (interaction.hoveredPane === 'm2' || interaction.dragging?.matrix === 'm2');
+        const showM2Handles = !state.m2Locked;
 
         drawArrow(ctx, [0, 0], u1, tf, {
           color: colors.c1,
@@ -3193,7 +3193,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
         if (interaction.dragging?.matrix === 'm1') {
           dismissIntroPulse();
         }
-        const showM1Handles = introPulse.showHandles || interaction.hoveredPane === 'm1' || interaction.dragging?.matrix === 'm1';
+        const showM1Handles = true;
 
         let m1HandlePulse = 0;
         if (introPulse.active && introPulse.startTime !== null) {
@@ -3379,7 +3379,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       });
     }
 
-    // Show vector handles only when hovering the corresponding M1/M2 widget
+    // Track hovered pane and dismiss M1 intro pulse on interaction
     [['pane-m2', 'm2'], ['pane-m1', 'm1']].forEach(([paneId, matKey]) => {
       const paneEl = document.getElementById(paneId);
       if (!paneEl) return;
