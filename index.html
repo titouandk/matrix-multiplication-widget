@@ -2966,20 +2966,22 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
       // Primary Cartesian axes
       ctx.strokeStyle = colors.axis;
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, tf.cy); ctx.lineTo(w, tf.cy); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(tf.cx, 0); ctx.lineTo(tf.cx, h); ctx.stroke();
       ctx.restore();
     }
 
     function getThemeColors() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+                     document.body?.classList.contains('dark-mode');
       return {
         c1: getCssVar('--chart-1') || '#2575fc',
         c3: getCssVar('--chart-3') || '#228a49',
         c9: getCssVar('--chart-9') || '#705ec2',
         c10: getCssVar('--chart-10') || '#c84288',
         bg: getCssVar('--surface-bright') || '#ffffff',
-        axis: getCssVar('--outline') || '#727676',
+        axis: isDark ? 'rgba(255, 255, 255, 0.30)' : 'rgba(0, 0, 0, 0.27)',
         gridMajor: getCssVar('--on-surface-low') || 'rgba(0,0,0,0.08)',
         gridMinor: getCssVar('--on-surface-low') || 'rgba(0,0,0,0.04)',
         textMuted: getCssVar('--on-surface-variant') || 'rgba(0,0,0,0.62)'
